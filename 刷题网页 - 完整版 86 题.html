@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高压电工考试题库</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { color: #667eea; margin-bottom: 10px; }
+        .jump-box { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 15px; }
+        .jump-box select { padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
+        .jump-box button { padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .jump-box button:hover { background: #5568d3; }
+        .stats { display: flex; justify-content: space-around; margin-top: 15px; }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; font-size: 14px; }
+        .question-card { background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .question-text { font-size: 18px; line-height: 1.6; margin-bottom: 20px; color: #333; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { padding: 15px 20px; border: 2px solid #e0e0e0; border-radius: 8px; background: white; cursor: pointer; font-size: 16px; text-align: left; transition: all 0.3s; }
+        .option-btn:hover { border-color: #667eea; background: #f5f5ff; }
+        .option-btn.selected { background: #667eea; border-color: #667eea; color: white; }
+        .option-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; }
+        .feedback.correct { background: #d4edda; color: #155724; display: block; }
+        .feedback.wrong { background: #f8d7da; color: #721c24; display: block; }
+        .controls { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-reset { background: #28a745; color: white; }
+        .btn-reset:hover { background: #218838; }
+        .btn-submit { background: #28a745; color: white; margin-top: 15px; width: 100%; }
+        .btn-submit:hover { background: #218838; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #667eea; transition: width 0.3s; }
+        .question-type { display: inline-block; padding: 3px 8px; background: #667eea; color: white; border-radius: 4px; font-size: 12px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ 高压电工考试题库</h1>
+            <div class="stats">
+                <div class="stat-item"><div class="stat-number" id="currentNum">1</div><div class="stat-label">当前题目</div></div>
+                <div class="stat-item"><div class="stat-number" id="correctNum">0</div><div class="stat-label">答对</div></div>
+                <div class="stat-item"><div class="stat-number" id="wrongNum">0</div><div class="stat-label">答错</div></div>
+                <div class="stat-item"><div class="stat-number" id="totalNum">86</div><div class="stat-label">总题数</div></div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 1.2%"></div></div>
+            <div class="jump-box">
+                <span>📑 跳转到：</span>
+                <select id="questionSelect"></select>
+                <button onclick="jumpToQuestion()">跳转</button>
+            </div>
+        </div>
+        <div id="questionContainer"></div>
+        <div class="controls">
+            <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>上一题</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">下一题</button>
+            <button class="btn btn-reset" onclick="resetQuiz()">🔄 重置</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+            {id:1,question:"实验前需核对设备的（多选）",options:{A:"位置",B:"名称",C:"编号",D:"运行方式"},answer:"ABCD",explanation:"实验前必须核对设备的位置、名称、编号和运行方式。"},
+            {id:2,question:"在高压电工作业中，操作票的主要作用是",options:{A:"记录工作人员的个人信息",B:"记录设备的技术参数",C:"记录工作的步骤和安全措施",D:"记录工作的时间和地点"},answer:"C",explanation:"操作票用于记录工作的步骤和安全措施。"},
+            {id:3,question:"下列关于防护服的说法不正确的是",options:{A:"需选择符合相关标准的高压防护服",B:"穿戴前应检查高压防护服是否有破损",C:"穿戴时要注意舒适度和灵活性",D:"防护服无破损就好，有油污尘土也没关系"},answer:"D",explanation:"防护服必须保持清洁。"},
+            {id:4,question:"在电力系统运行中，以下哪种情况需要进行倒闸操作",options:{A:"装拆设备",B:"电力设备检修维护",C:"处理电力设备突发故障",D:"扩建电力系统"},answer:"C",explanation:"处理电力设备突发故障时需要进行倒闸操作。"},
+            {id:5,question:"以下关于导线在绝缘子上绑扎的注意事项中，哪项是正确的",options:{A:"绑扎前应先对导线进行绝缘处理",B:"绑扎时可以随意选择绑扎位置",C:"绑扎完成后无需检查",D:"绑扎时应注意保护绝缘子表面"},answer:"D",explanation:"绑扎时应保护绝缘子表面。"},
+            {id:6,question:"关于导线在绝缘子上绑扎的材料，以下说法正确的是",options:{A:"绑扎材料应与导线材料相同或相似",B:"绑扎材料应具有良好的导电性能",C:"绑扎材料应具有良好的绝缘性能",D:"绑扎材料的机械强度应比导线低"},answer:"A",explanation:"绑扎材料应与导线材料相同或相似。"},
+            {id:7,question:"导线在绝缘子上绑扎的主要目的是什么",options:{A:"提高导线的机械强度",B:"防止导线在绝缘子上滑动或脱落",C:"增强导线的导电性能",D:"美观装饰"},answer:"B",explanation:"绑扎的主要目的是防止导线滑动或脱落。"},
+            {id:8,question:"在导线绑扎过程中，以下哪项操作是不正确的",options:{A:"确保导线与绝缘子表面紧密接触",B:"采用规定的绑扎材料和方法",C:"绑扎后可以随意调整导线位置",D:"绑扎完成后检查牢固性"},answer:"C",explanation:"绑扎后不能随意调整导线位置。"},
+            {id:9,question:"调节变压器分接开关挡位，为什么要测量各相绕组直流电阻值",options:{A:"无需测量直接运行",B:"为了确认调整是否成功",C:"仅检查电阻是否平衡",D:"没有任何意义"},answer:"B",explanation:"测量直流电阻是为了确认调整是否成功。"},
+            {id:10,question:"在使用兆欧表进行绝缘测试前，以下哪个描述是正确的",options:{A:"开路测试时指示值应接近无穷大",B:"开路测试时指示值应接近零",C:"短路测试时指示值应接近无穷大",D:"短路测试时无具体要求"},answer:"A",explanation:"开路测试时应显示无穷大，短路测试时应显示零。"},
+            {id:11,question:"兆欧表测量绝缘电阻时，如果被测设备带有较大的电容，测量结束后应该怎么做",options:{A:"立即关闭兆欧表",B:"立即断开测量导线",C:"对设备进行放电",D:"无须任何操作"},answer:"C",explanation:"测量后必须对设备进行放电。"},
+            {id:12,question:"在进行变压器绝缘电阻测试时，每测试完一次后应如何操作",options:{A:"立即进行下一次测试",B:"将电荷放尽后再进行下一次测试",C:"无需特别操作",D:"直接关闭测试设备"},answer:"B",explanation:"每次测试后必须将电荷放尽。"},
+            {id:13,question:"使用兆欧表测量绝缘电阻时，以下哪项是不必要的步骤",options:{A:"将被测设备停电",B:"对被测设备进行放电",C:"使用双股绝缘线作为测量导线",D:"检查兆欧表是否在有效期内"},answer:"C",explanation:"应使用单股绝缘线。"},
+            {id:14,question:"在进行变压器绝缘电阻测量前，以下哪项操作是必需的",options:{A:"直接进行测量",B:"停电并断开各线圈出线",C:"无需任何准备",D:"清理周围但无需停电"},answer:"B",explanation:"测量前必须停电并断开各线圈出线。"},
+            {id:15,question:"在进行电力电缆绝缘测试时，以下选项不是应注意的事项的是",options:{A:"始终保持警惕",B:"在高峰期进行测试",C:"仔细观察测试过程中的异常情况",D:"合理安排测试时间"},answer:"B",explanation:"应避免在高峰期测试。"},
+            {id:16,question:"关于电力电缆绝缘测试中的测试仪器和设备，以下哪项说法是正确的",options:{A:"不需要严格按照操作手册操作",B:"可以随意使用测试仪器",C:"应正确使用并严格按照操作手册操作",D:"接地和连接线不重要"},answer:"C",explanation:"必须严格按照操作手册和标准使用。"},
+            {id:17,question:"在进行电力电缆绝缘测试时，应如何避免可能产生的电弧或其他危险",options:{A:"使用过高的电压",B:"使用适当的电压",C:"忽略电压的选择",D:"不考虑电压的影响"},answer:"B",explanation:"应使用适当的测试电压。"},
+            {id:18,question:"在进行电力电缆绝缘测试前，以下哪项操作是必须的",options:{A:"确认电缆系统已经完全断电",B:"使用任何开关进行切断",C:"直接开始测试",D:"无需任何操作"},answer:"A",explanation:"测试前必须确认电缆系统已完全断电。"},
+            {id:19,question:"在 10kV 高压开关柜运行中，哪些因素可能导致设备过载",options:{A:"电压稳定",B:"过大的负荷",C:"设备正常运行",D:"绝缘电阻合格"},answer:"B",explanation:"过大的负荷是导致设备过载的主要原因。"},
+            {id:20,question:"10kV 高压开关柜的维护保养应该注意哪些方面",options:{A:"随意更换零部件",B:"不定期巡检",C:"保持清洁",D:"忽略设备警报"},answer:"C",explanation:"维护保养应注意保持设备清洁。"},
+            {id:21,question:"下列哪项不是 10kV 高压开关柜的日常巡检项目",options:{A:"温度检测",B:"电压波动测试",C:"机械操作检查",D:"接线端子检查"},answer:"C",explanation:"机械操作检查不是日常巡检项目。"},
+            {id:22,question:"当高压柜处于高湿度环境中时，以下哪项措施可以有效避免设备故障",options:{A:"增加设备运行时间",B:"降低设备功率",C:"安装湿度控制设备并定期检查",D:"提高设备绝缘材料厚度"},answer:"C",explanation:"安装湿度控制设备并定期检查。"},
+            {id:23,question:"下列哪项不是高压开关设备正常运行的气象条件",options:{A:"周围空气温度不超过上限",B:"海拔高度不超过 1000 米",C:"环境湿度日平均不大于 95%",D:"地震烈度不超过 12 度"},answer:"D",explanation:"地震烈度不是气象条件。"},
+            {id:24,question:"下列哪项不是高压柜日常巡视检查注意事项",options:{A:"查看保护装置指示灯是否正常",B:"查看断路器控制开关是否打在远程位置",C:"查看高压柜柜体是否有划痕",D:"查看电缆各装置接头是否良好"},answer:"C",explanation:"柜体划痕不是关键检查项。"},
+            {id:25,question:"高压开关柜断路器合闸位置指示灯说法正确的是（多选）",options:{A:"绿灯指示开关在分闸位置",B:"红灯表示开关在合闸位置",C:"绿灯表示开关在合闸位置",D:"红灯指示开关在分闸位置"},answer:"AB",explanation:"绿灯分闸，红灯合闸。"},
+            {id:26,question:"下列不是高压柜闭锁功能的是",options:{A:"接地开关及断路器在分闸位置时手车才能移动",B:"断路器只有在手车正确位置时才能合闸",C:"没有控制电压时断路器能手动分闸不能合闸",D:"手车在工作位置时二次插头可以拔出"},answer:"D",explanation:"手车在工作位置时二次插头不能拔出。"},
+            {id:27,question:"请选择 10kV 高压开关柜出线柜的设备编号",options:{A:"KYN27A-11",B:"KYN27B-12",C:"KYN28A-11",D:"KYN28A-12"},answer:"D",explanation:"KYN28A-12 是出线柜编号。"},
+            {id:28,question:"请选择进行停送电操作的设备名称",options:{A:"变压器分段柜",B:"变压器出线柜",C:"隔离柜",D:"高压柜"},answer:"B",explanation:"变压器出线柜是停送电操作设备。"},
+            {id:29,question:"低压电工在有噪音的作业现场，长期工作可能面临的职业危害是",options:{A:"耳聋",B:"失明",C:"中毒",D:"骨折"},answer:"A",explanation:"长期噪音可能导致耳聋。"},
+            {id:30,question:"作业现场的工具随意摆放，可能带来的风险是",options:{A:"便于寻找",B:"提高工作效率",C:"绊倒人员或损坏工具",D:"节约空间"},answer:"C",explanation:"工具随意摆放可能绊倒人员。"},
+            {id:31,question:"关于高压触电的断电应急注意事项，以下哪项是错误的",options:{A:"可以直接用手拉触电者",B:"应保持冷静",C:"应确保切断电源"},answer:"A",explanation:"不能直接用手拉触电者。"},
+            {id:32,question:"作业现场的电气设备标识不清，可能导致的问题是",options:{A:"美观",B:"无影响",C:"误操作或引发事故",D:"节约成本"},answer:"C",explanation:"标识不清可能导致误操作。"},
+            {id:33,question:"以下哪种行为可以降低低压电工作业现场的安全风险",options:{A:"违规操作",B:"不使用安全工具",C:"定期进行安全培训和检查",D:"随意更改电气线路"},answer:"C",explanation:"定期安全培训和检查可以降低风险。"},
+            {id:34,question:"低压电工在有腐蚀性液体的作业现场，应采取的防护措施是",options:{A:"穿普通工作服",B:"不做防护",C:"穿戴耐腐蚀的防护装备",D:"快速完成工作"},answer:"C",explanation:"应穿戴耐腐蚀防护装备。"},
+            {id:35,question:"低压电工在狭窄通道作业时，应注意防范的风险是",options:{A:"心情愉悦",B:"无风险",C:"碰撞受伤或触电",D:"提高效率"},answer:"C",explanation:"狭窄通道易碰撞受伤或触电。"},
+            {id:36,question:"对于低压电工来说，作业现场的高温环境可能带来的危害是",options:{A:"舒适",B:"提高工作效率",C:"中暑或影响设备性能",D:"无影响"},answer:"C",explanation:"高温可能导致中暑或影响设备。"},
+            {id:37,question:"在高压触电事故中，以下哪项措施是错误的",options:{A:"使用绝缘工具切断电源",B:"迅速拨打维护部门电话",C:"直接用手拉触电者"},answer:"C",explanation:"不能直接用手拉触电者。"},
+            {id:38,question:"关于高压触电后的断电应急，以下哪个方法是错误的",options:{A:"使用绝缘物体挑开导线",B:"使用高压绝缘杆使触电者脱离电源",C:"直接用手拉触电者"},answer:"C",explanation:"不能直接用手拉触电者。"},
+            {id:39,question:"在高压触电事故中，最安全的脱离电源方法是",options:{A:"使用绝缘物体挑开导线",B:"用金属杆拨开导线",C:"跳到另一端切断电源"},answer:"A",explanation:"使用绝缘物体最安全。"},
+            {id:40,question:"作业现场的电气设备周围堆放杂物，可能带来的风险是",options:{A:"整齐美观",B:"无影响",C:"影响散热和正常操作甚至引发火灾",D:"节约空间"},answer:"C",explanation:"杂物影响散热可能引发火灾。"},
+            {id:41,question:"关于高压触电的断电应急，以下哪项措施是错误的",options:{A:"直接用手拉触电者",B:"使用高压绝缘杆",C:"使用绝缘物体挑开导线"},answer:"A",explanation:"不能直接用手拉触电者。"},
+            {id:42,question:"关于高压触电后的应急处理，以下哪项措施是正确的",options:{A:"使用高压绝缘杆使触电者脱离电源",B:"直接用手拉触电者",C:"用木棒将人和电源分开"},answer:"A",explanation:"使用高压绝缘杆是正确的。"},
+            {id:43,question:"在处理高压触电事故时，以下哪项措施是不必要的",options:{A:"立即拨打急救电话",B:"对触电者进行心肺复苏",C:"试图自己解决问题不寻求专业帮助"},answer:"C",explanation:"应寻求专业帮助。"},
+            {id:44,question:"关于高压触电后的注意事项，以下哪项是错误的",options:{A:"应确保切断电源",B:"直接用手拉触电者进行急救",C:"评估触电者状况必要时心肺复苏"},answer:"B",explanation:"不能直接用手拉触电者。"},
+            {id:45,question:"如图所示存在的安全风险及职业危害为（多选）",options:{A:"配电箱选址不当临近水池",B:"配电未关闭上锁",C:"配电箱引线过长放置地面"},answer:"ABC",explanation:"ABC 都是安全隐患。"},
+            {id:46,question:"关于绝缘手套的使用正确的是",options:{A:"不用每次使用前都检查密封性",B:"小破损不影响使用",C:"尺寸需与手掌尺寸相适应",D:"能使就行"},answer:"C",explanation:"尺寸需与手掌相适应。"},
+            {id:47,question:"高压绝缘鞋一般要求的绝缘电压是多少",options:{A:"8KV",B:"15KV",C:"90KV",D:"105KV"},answer:"B",explanation:"高压绝缘鞋一般要求 15KV。"},
+            {id:48,question:"在使用安全帽之前，以下哪项不是必须检查的内容",options:{A:"帽壳是否有裂痕",B:"帽衬是否完整",C:"颜色是否符合公司规定",D:"帽带是否完好"},answer:"C",explanation:"颜色不是必须检查项。"},
+            {id:49,question:"玻璃钢帽的使用年限",options:{A:"1 年",B:"3 年",C:"3~5 年",D:"可以一直使用"},answer:"C",explanation:"玻璃钢帽使用年限 3~5 年。"},
+            {id:50,question:"关于绝缘手套的保养正确的是",options:{A:"清洗后需晒干",B:"有效期内无需保养",C:"使用后立即检查污染严重需清洗",D:"存放无特殊要求"},answer:"C",explanation:"使用后应检查并清洗。"},
+            {id:51,question:"关于低压绝缘手套的使用正确的是",options:{A:"高压场景下也可使用",B:"小破损不影响使用",C:"尺寸需与手掌尺寸相适应",D:"能使就行"},answer:"C",explanation:"尺寸需与手掌相适应。"},
+            {id:52,question:"关于低压绝缘鞋的保养正确的是",options:{A:"雨天穿完需晒干",B:"储存在通风干燥处",C:"脏了后水洗即可",D:"没有要求"},answer:"B",explanation:"应储存在通风干燥处。"},
+            {id:53,question:"绝缘手套的绝缘性能可以通过以下哪种方式进行初步判断",options:{A:"观察手套厚度",B:"测量手套重量",C:"检查是否有制造商的绝缘标志和认证"},answer:"C",explanation:"检查绝缘标志和认证。"},
+            {id:54,question:"在检查低压电工绝缘鞋时，如果发现鞋底防滑纹路磨损严重，应如何处理",options:{A:"继续使用",B:"用砂纸打磨",C:"立即更换新鞋"},answer:"C",explanation:"应立即更换新鞋。"},
+            {id:55,question:"低压绝缘鞋一般要求的绝缘电压是多少",options:{A:"6KV",B:"15kV",C:"30KV",D:"没有要求"},answer:"A",explanation:"低压绝缘鞋一般要求 6KV。"},
+            {id:56,question:"下列工作服要求正确的是",options:{A:"防静电",B:"屏蔽电磁辐射",C:"耐磨损",D:"防风性"},answer:"A",explanation:"工作服应防静电。"},
+            {id:57,question:"在穿戴低压工作服进行工作时，以下哪种行为可能会增加触电风险",options:{A:"保持工作服整洁",B:"穿戴有破损或潮湿的工作服",C:"定期检查工作服绝缘性能"},answer:"B",explanation:"破损或潮湿工作服增加触电风险。"},
+            {id:58,question:"图片所示安全标识为",options:{A:"禁止用水灭火",B:"严禁烟火",C:"禁止放易燃物品"},answer:"C",explanation:"标识为禁止放易燃物品。"},
+            {id:59,question:"进入施工现场必须要佩戴什么防护用品",options:{A:"工作服",B:"安全帽",C:"劳保鞋"},answer:"B",explanation:"必须佩戴安全帽。"},
+            {id:60,question:"该标识的用途为提醒作业者该作业场合易伤害到脚面，必须穿防护鞋",options:{A:"正确",B:"错误"},answer:"A",explanation:"该标识表示必须穿防护鞋。"},
+            {id:61,question:"该标识的用途为提醒作业者作业前必须洗手",options:{A:"正确",B:"错误"},answer:"B",explanation:"该标识不是洗手标识。"},
+            {id:62,question:"下列关于安全标识说法错误的是",options:{A:"标志牌应设置在明亮环境中",B:"多个标志牌按警告禁止指令提示顺序排列",C:"标志牌可以设置在门窗架等物体上"},answer:"C",explanation:"标志牌不应设置在门窗架上。"},
+            {id:63,question:"紧急出口标识应设置在",options:{A:"便于安全疏散的紧急出口处",B:"铁路桥公路桥矿井等位置",C:"公园广场"},answer:"A",explanation:"紧急出口标识应设置在出口处。"},
+            {id:64,question:"读取右侧万用表的数值",options:{A:"直流 24V",B:"交流 24V",C:"2.5Ω"},answer:"A",explanation:"万用表读数为直流 24V。"},
+            {id:65,question:"直流电源的电压值测量前需要打到什么档位",options:{A:"交流电压档",B:"直流电压档",C:"欧姆档"},answer:"B",explanation:"测量直流电压应打直流电压档。"},
+            {id:66,question:"兆欧表的开路实验操作为",options:{A:"两表笔无需咬合一直转动摇把",B:"两表笔咬合一直转动摇把",C:"两表笔无需咬合转动摇把 1/4 圈",D:"两表笔咬合转动摇把 1/4 圈"},answer:"A",explanation:"开路测试表笔不咬合。"},
+            {id:67,question:"请在四种仪表中选出合适的仪表测量电机 UV 相间绝缘电阻",options:{A:"万用表",B:"接地电阻测试仪",C:"钳式电流表",D:"兆欧表"},answer:"D",explanation:"测量绝缘电阻用兆欧表。"},
+            {id:68,question:"关于兆欧表的说法正确的是",options:{A:"使用时转数应达到 120r/s",B:"选用时应根据设备额定电压来选择",C:"测量前只需做一次开路试验",D:"测量前只需做一次短路试验"},answer:"B",explanation:"应根据设备额定电压选择兆欧表。"},
+            {id:69,question:"下列关于万用表的操作正确的是（多选）",options:{A:"测量未知线路时档位由大到小",B:"测量电压电流时指针偏转至满刻度 1/2 或 2/3 以上",C:"指针弯曲不严重可以正常使用",D:"使用前无需调零"},answer:"AB",explanation:"AB 是正确的万用表操作方法。"},
+            {id:70,question:"使用兆欧表测量前，以下哪项是必须做的",options:{A:"直接测量",B:"测量带电设备",C:"切断被测设备电源并进行放电处理"},answer:"C",explanation:"测量前必须切断电源并放电。"},
+            {id:71,question:"读取右侧兆欧表数值",options:{A:"500MΩ",B:"200MΩ",C:"∞"},answer:"A",explanation:"兆欧表读数为 500MΩ。"},
+            {id:72,question:"钳式电流表在测量过程中，如果显示数值不稳定，可能的原因是",options:{A:"电池电量不足",B:"钳口未完全闭合",C:"测量范围选择不当",D:"以上都可能是原因"},answer:"D",explanation:"ABC 都可能导致数值不稳定。"},
+            {id:73,question:"钳式电流表测量时，钳口应如何闭合",options:{A:"用力夹紧",B:"随意闭合",C:"轻轻闭合确保无间隙",D:"钳口保持半开状态"},answer:"C",explanation:"钳口应轻轻闭合确保无间隙。"},
+            {id:74,question:"使用钳式电流表前需要进行的操作是",options:{A:"反复开合消磁",B:"直接使用",C:"档位打到 1A",D:"档位打到 10A"},answer:"A",explanation:"使用前应反复开合消磁。"},
+            {id:75,question:"请在四种仪表中选出合适的仪表测量电机电流",options:{A:"万用表",B:"接地电阻测试仪",C:"钳式电流表",D:"兆欧表"},answer:"C",explanation:"测量电流用钳式电流表。"},
+            {id:76,question:"关于接地电阻测试仪的说法正确的是",options:{A:"放置处距离测试点 1 米内",B:"雨后连续 7 个晴天后才能进行测试",C:"待测接地体生锈不影响测量数据",D:"以上都是"},answer:"B",explanation:"雨后需连续 7 个晴天才能测试。"},
+            {id:77,question:"使用钳式电流表测量前发现指针未指在 0A 处，应当",options:{A:"进行调零",B:"切换档位",C:"换一个钳式电流表",D:"更换电池"},answer:"A",explanation:"指针未归零应进行调零。"},
+            {id:78,question:"使用接地电阻测试仪时，如果测试结果显示电阻值过大，可能的原因是",options:{A:"接地体埋设深度不够",B:"测试线接触不良",C:"接地体材料导电性差",D:"测试仪器故障"},answer:"A",explanation:"接地体埋设深度不够会导致电阻过大。"},
+            {id:79,question:"读取右侧接地电阻测试仪数值",options:{A:"2.5Ω",B:"25Ω",C:"250Ω"},answer:"A",explanation:"接地电阻测试仪读数为 2.5Ω。"},
+            {id:80,question:"请在四种仪表中选出合适的仪表测量接地电阻",options:{A:"万用表",B:"接地电阻测试仪",C:"钳式电流表",D:"兆欧表"},answer:"B",explanation:"测量接地电阻用接地电阻测试仪。"},
+            {id:81,question:"在进行接地电阻测试之前，为什么要先断开被测接地体与设备的连接",options:{A:"防止测试仪器过载",B:"确保测试结果的准确性",C:"保护其他电气设备",D:"防止测试人员触电"},answer:"B",explanation:"断开连接确保测试准确。"},
+            {id:82,question:"请在四种仪表中选出合适的仪表测量交流电源",options:{A:"万用表",B:"接地电阻测试仪",C:"钳式电流表",D:"兆欧表"},answer:"A",explanation:"测量交流电源用万用表。"},
+            {id:83,question:"交流电源的电压值测量红黑表笔分别放置在",options:{A:"箱子 AC 两侧随意放置",B:"红表笔 DC 左侧黑表笔 DC 右侧",C:"红表笔 DC 右侧黑表笔 DC 左侧"},answer:"A",explanation:"交流电源测量表笔可随意放置。"},
+            {id:84,question:"交流电源的电压值测量前需要打到什么档位",options:{A:"交流电压档",B:"直流电压档",C:"欧姆档"},answer:"A",explanation:"测量交流电压应打交流电压档。"},
+            {id:85,question:"万用表在使用前应首先进行什么设置",options:{A:"调整测量范围",B:"调整零点",C:"选择量程",D:"以上都是"},answer:"B",explanation:"使用前应先调整零点。"},
+            {id:86,question:"万用表使用前需要检查",options:{A:"合格证",B:"指针是否弯曲",C:"外观是否破损",D:"以上都是"},answer:"D",explanation:"使用前需检查合格证、指针、外观等。"}
+        ];
+        let currentQuestionIndex = 0, correctCount = 0, wrongCount = 0, answeredQuestions = new Set(), selectedOptions = [];
+        function loadQuestion(index) {
+            const q = questions[index], container = document.getElementById('questionContainer');
+            const type = q.answer.length > 1 ? '【多选题】' : '【单选题】';
+            selectedOptions = [];
+            let html = '';
+            for (const [k, v] of Object.entries(q.options)) html += `<button class="option-btn" id="opt-${k}" onclick="handleOptionClick('${k}')">${k}. ${v}</button>`;
+            const subBtn = q.answer.length > 1 ? `<button class="btn btn-submit" onclick="submitAnswer()">✅ 提交答案</button>` : '';
+            container.innerHTML = `<div class="question-card"><span class="question-type">${type}</span><div class="question-text">${q.id}. ${q.question}</div><div class="options">${html}</div>${subBtn}<div class="feedback" id="feedback"></div></div>`;
+            document.getElementById('questionSelect').value = index;
+            updateStats();
+        }
+        function handleOptionClick(key) {
+            if (answeredQuestions.has(currentQuestionIndex)) return;
+            const q = questions[currentQuestionIndex];
+            if (q.answer.length > 1) {
+                const btn = document.getElementById(`opt-${key}`), idx = selectedOptions.indexOf(key);
+                if (idx > -1) { selectedOptions.splice(idx, 1); btn.classList.remove('selected'); }
+                else { selectedOptions.push(key); btn.classList.add('selected'); }
+            } else submitSingleAnswer(key);
+        }
+        function submitSingleAnswer(sel) {
+            if (answeredQuestions.has(currentQuestionIndex)) return;
+            const q = questions[currentQuestionIndex], fb = document.getElementById('feedback'), btns = document.querySelectorAll('.option-btn');
+            answeredQuestions.add(currentQuestionIndex);
+            btns.forEach(b => { b.disabled = true; const k = b.textContent.charAt(0); if (k === q.answer) b.classList.add('correct'); else if (k === sel) b.classList.add('wrong'); });
+            if (sel === q.answer) { fb.className = 'feedback correct'; fb.innerHTML = `✅ 回答正确！<br>${q.explanation}`; correctCount++; }
+            else { fb.className = 'feedback wrong'; fb.innerHTML = `❌ 回答错误。正确答案是 ${q.answer}<br>${q.explanation}`; wrongCount++; }
+            updateStats();
+        }
+        function submitAnswer() {
+            if (answeredQuestions.has(currentQuestionIndex)) return;
+            if (selectedOptions.length === 0) { alert('请至少选择一个选项！'); return; }
+            const q = questions[currentQuestionIndex], fb = document.getElementById('feedback'), btns = document.querySelectorAll('.option-btn');
+            answeredQuestions.add(currentQuestionIndex);
+            selectedOptions.sort();
+            const userAns = selectedOptions.join('');
+            btns.forEach(b => { b.disabled = true; const k = b.textContent.charAt(0); if (q.answer.includes(k)) b.classList.add('correct'); if (selectedOptions.includes(k) && !q.answer.includes(k)) b.classList.add('wrong'); });
+            if (userAns === q.answer) { fb.className = 'feedback correct'; fb.innerHTML = `✅ 回答正确！<br>${q.explanation}`; correctCount++; }
+            else { fb.className = 'feedback wrong'; fb.innerHTML = `❌ 回答错误。正确答案是 ${q.answer}<br>${q.explanation}`; wrongCount++; }
+            selectedOptions = [];
+            updateStats();
+        }
+        function updateStats() {
+            document.getElementById('currentNum').textContent = currentQuestionIndex + 1;
+            document.getElementById('correctNum').textContent = correctCount;
+            document.getElementById('wrongNum').textContent = wrongCount;
+            document.getElementById('totalNum').textContent = questions.length;
+            document.getElementById('progressFill').style.width = ((currentQuestionIndex + 1) / questions.length * 100) + '%';
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').disabled = currentQuestionIndex === questions.length - 1;
+        }
+        initQuestionSelect();
+        function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; loadQuestion(currentQuestionIndex); } }
+        function nextQuestion() { if (currentQuestionIndex < questions.length - 1) { currentQuestionIndex++; loadQuestion(currentQuestionIndex); } }
+        function resetQuiz() { currentQuestionIndex = 0; correctCount = 0; wrongCount = 0; answeredQuestions.clear(); selectedOptions = []; loadQuestion(0); }
+        function initQuestionSelect() {
+            const sel = document.getElementById('questionSelect');
+            sel.innerHTML = '';
+            questions.forEach((q, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `第${q.id}题`;
+                if (i === currentQuestionIndex) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+        function jumpToQuestion() {
+            const sel = document.getElementById('questionSelect');
+            const idx = parseInt(sel.value);
+            if (!isNaN(idx) && idx >= 0 && idx < questions.length) {
+                currentQuestionIndex = idx;
+                loadQuestion(idx);
+            }
+        }
+        loadQuestion(0);
+    </script>
+</body>
+</html>
